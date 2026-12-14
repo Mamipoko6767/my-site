@@ -1,0 +1,1169 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To-Do List</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, Tahoma, sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 30px 15px;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+}
+
+header {
+    background: #183b56;
+    color: white;
+    padding: 28px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    margin: 0 0 8px;
+}
+
+header p {
+    margin: 0;
+    color: #cbd5e1;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #00000008;
+}
+
+.card p {
+    color: #64748b;
+    margin: 0;
+}
+
+.card h2 {
+    font-size: 30px;
+    margin: 10px 0 0;
+}
+
+.form-section, .table-section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px #00000008;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+    background: white;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 75px;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #3b82f6;
+}
+
+.invalid {
+    border: 1px solid #dc2626 !important;
+    background: #fff7f7 !important;
+}
+
+.error-message {
+    color: #dc2626;
+    font-size: 12px;
+    display: none;
+}
+
+.error-message.show {
+    display: block;
+}
+
+button {
+    border: none;
+    padding: 11px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.add-btn {
+    background: #183b56;
+    color: white;
+    margin-top: 18px;
+}
+
+.cancel-btn {
+    background: #64748b;
+    color: white;
+    margin-top: 18px;
+    display: none;
+}
+
+.filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+.filter-btn {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.filter-btn.active {
+    background: #183b56;
+    color: white;
+}
+
+.search {
+    margin: 15px 0;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+th, td {
+    padding: 13px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+th {
+    background: #f1f5f9;
+    white-space: nowrap;
+}
+
+.status {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.doing {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.done {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.priority-high {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+.priority-medium {
+    color: #d97706;
+    font-weight: bold;
+}
+
+.priority-low {
+    color: #16a34a;
+    font-weight: bold;
+}
+
+.edit-btn {
+    background: #dbeafe;
+    color: #1d4ed8;
+    margin: 2px;
+}
+
+.delete-btn {
+    background: #fee2e2;
+    color: #dc2626;
+    margin: 2px;
+}
+
+.status-select {
+    min-width: 125px;
+    padding: 7px;
+}
+
+.empty {
+    text-align: center;
+    color: #94a3b8;
+    padding: 30px;
+}
+
+.progress-bg {
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: #16a34a;
+    width: 0%;
+    transition: width 0.3s;
+}
+
+.progress-text {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+    padding: 15px;
+}
+
+@media(max-width: 600px) {
+    body {
+        padding: 15px 10px;
+    }
+
+    .summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .field.full {
+        grid-column: auto;
+    }
+
+    .form-section, .table-section {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>📋 MY TO-DO LIST</h1>
+    <p>ระบบจัดการงานและติดตามความคืบหน้า</p>
+</header>
+
+
+<div class="summary">
+
+    <div class="card">
+        <p>งานทั้งหมด</p>
+        <h2 id="total">0</h2>
+    </div>
+
+    <div class="card">
+        <p>รอดำเนินการ</p>
+        <h2 id="pending">0</h2>
+    </div>
+
+    <div class="card">
+        <p>กำลังทำ</p>
+        <h2 id="doing">0</h2>
+    </div>
+
+    <div class="card">
+        <p>เสร็จสิ้น</p>
+        <h2 id="done">0</h2>
+    </div>
+
+</div>
+
+
+<section class="form-section">
+
+    <h2 id="formTitle">➕ เพิ่มงานใหม่</h2>
+
+    <form id="taskForm" novalidate>
+
+        <div class="form-grid">
+
+            <div class="field full">
+                <label for="taskName">ชื่องาน *</label>
+
+                <input type="text" id="taskName"
+                    placeholder="กรอกชื่องาน...">
+
+                <span class="error-message" id="nameError">
+                    กรุณากรอกชื่องาน
+                </span>
+            </div>
+
+            <div class="field full">
+                <label for="taskSubject">วิชา *</label>
+
+                <input type="text" id="taskSubject"
+                    placeholder="กรอกชื่อวิชา...">
+
+                <span class="error-message" id="subjectError">
+                    กรุณากรอกชื่อวิชา
+                </span>
+            </div>
+
+            <div class="field full">
+                <label for="taskDetail">รายละเอียด</label>
+
+                <textarea id="taskDetail"
+                    placeholder="รายละเอียดเพิ่มเติม..."></textarea>
+            </div>
+
+            <div class="field">
+                <label for="taskDate">วันครบกำหนด *</label>
+
+                <input type="date" id="taskDate">
+
+                <span class="error-message" id="dateError">
+                    กรุณาเลือกวันที่ครบกำหนด
+                </span>
+            </div>
+
+            <div class="field">
+                <label for="taskPriority">ระดับความสำคัญ *</label>
+
+                <select id="taskPriority">
+                    <option value="">-- เลือกความสำคัญ --</option>
+                    <option value="สูง">สูง</option>
+                    <option value="ปานกลาง">ปานกลาง</option>
+                    <option value="ต่ำ">ต่ำ</option>
+                </select>
+
+                <span class="error-message" id="priorityError">
+                    กรุณาเลือกระดับความสำคัญ
+                </span>
+            </div>
+
+            <div class="field full">
+                <label for="taskStatus">สถานะ *</label>
+
+                <select id="taskStatus">
+                    <option value="">-- เลือกสถานะ --</option>
+                    <option value="รอดำเนินการ">รอดำเนินการ</option>
+                    <option value="กำลังทำ">กำลังทำ</option>
+                    <option value="เสร็จสิ้น">เสร็จสิ้น</option>
+                </select>
+
+                <span class="error-message" id="statusError">
+                    กรุณาเลือกสถานะ
+                </span>
+            </div>
+
+        </div>
+
+        <button type="submit" class="add-btn" id="submitBtn">
+            + เพิ่มรายการ
+        </button>
+
+        <button type="button" class="cancel-btn"
+            id="cancelBtn" onclick="cancelEdit()">
+            ยกเลิก
+        </button>
+
+    </form>
+
+</section>
+
+<!-- TABLE -->
+
+<section class="table-section">
+
+    <h2>📊 ตารางสรุปรายการงาน</h2>
+
+    <input type="text" class="search"
+        id="searchInput"
+        placeholder="🔍 ค้นหาชื่องาน วิชา หรือรายละเอียด..."
+        oninput="renderTasks()">
+
+    <div class="filters">
+
+        <button class="filter-btn active"
+            onclick="setFilter('ทั้งหมด', this)">
+            ทั้งหมด
+        </button>
+
+        <button class="filter-btn"
+            onclick="setFilter('รอดำเนินการ', this)">
+            รอดำเนินการ
+        </button>
+
+        <button class="filter-btn"
+            onclick="setFilter('กำลังทำ', this)">
+            กำลังทำ
+        </button>
+
+        <button class="filter-btn"
+            onclick="setFilter('เสร็จสิ้น', this)">
+            เสร็จสิ้น
+        </button>
+
+    </div>
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ลำดับ</th>
+                    <th>ชื่องาน</th>
+                    <th>วิชา</th>
+                    <th>รายละเอียด</th>
+                    <th>วันครบกำหนด</th>
+                    <th>ความสำคัญ</th>
+                    <th>สถานะ</th>
+                    <th>จัดการ</th>
+                </tr>
+            </thead>
+
+            <tbody id="taskTable"></tbody>
+
+        </table>
+
+    </div>
+
+    <div class="progress-text">
+        <strong>ความคืบหน้าของงาน</strong>
+        <strong id="progressPercent">0%</strong>
+    </div>
+
+    <div class="progress-bg">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+</section>
+
+<footer>
+    ผู้จัดทำ : นายอนุ โสนุช ม.4/10 เลขที่ 24
+</footer>
+
+</div>
+
+<script>
+
+
+const STORAGE_KEY = "myTodoTasks";
+
+let tasks = [];
+
+try {
+    const savedData = localStorage.getItem(STORAGE_KEY);
+    const parsed = savedData ? JSON.parse(savedData) : [];
+
+    tasks = Array.isArray(parsed) ? parsed : [];
+
+} catch (error) {
+    console.error("ไม่สามารถโหลดข้อมูลได้", error);
+    tasks = [];
+}
+
+let currentFilter = "ทั้งหมด";
+let editingId = null;
+
+
+function getToday() {
+
+    const now = new Date();
+
+    const year = now.getFullYear();
+
+    const month = String(
+        now.getMonth() + 1
+    ).padStart(2, "0");
+
+    const day = String(
+        now.getDate()
+    ).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+
+}
+
+
+const dateInput = document.getElementById("taskDate");
+
+dateInput.min = getToday();
+
+
+function saveData() {
+
+    try {
+
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(tasks)
+        );
+
+        return true;
+
+    } catch (error) {
+
+        alert("ไม่สามารถบันทึกข้อมูลได้ กรุณาตรวจสอบพื้นที่จัดเก็บ");
+
+        console.error(error);
+
+        return false;
+
+    }
+
+}
+
+
+const validationFields = [
+
+    {
+        id: "taskName",
+        error: "nameError",
+        validate: value => value.trim() !== ""
+    },
+
+    {
+        id: "taskSubject",
+        error: "subjectError",
+        validate: value => value.trim() !== ""
+    },
+
+    {
+        id: "taskDate",
+        error: "dateError",
+        validate: value =>
+            value !== "" && value >= getToday()
+    },
+
+    {
+        id: "taskPriority",
+        error: "priorityError",
+        validate: value => value !== ""
+    },
+
+    {
+        id: "taskStatus",
+        error: "statusError",
+        validate: value => value !== ""
+    }
+
+];
+
+
+function validateField(field) {
+
+    const element = document.getElementById(field.id);
+
+    const error = document.getElementById(field.error);
+
+    const valid = field.validate(element.value);
+
+    element.classList.toggle("invalid", !valid);
+
+    error.classList.toggle("show", !valid);
+
+    return valid;
+
+}
+
+
+validationFields.forEach(field => {
+
+    const element = document.getElementById(field.id);
+
+    element.addEventListener("blur", () => {
+
+        validateField(field);
+
+    });
+
+    element.addEventListener("input", () => {
+
+        if (element.classList.contains("invalid")) {
+            validateField(field);
+        }
+
+    });
+
+    element.addEventListener("change", () => {
+
+        if (element.classList.contains("invalid")) {
+            validateField(field);
+        }
+
+    });
+
+});
+
+
+dateInput.addEventListener("change", () => {
+
+    dateInput.min = getToday();
+
+    if (dateInput.value && dateInput.value < getToday()) {
+        dateInput.value = "";
+    }
+
+    const field = validationFields.find(
+        f => f.id === "taskDate"
+    );
+
+    validateField(field);
+
+});
+
+
+function validateAll() {
+
+    let valid = true;
+
+    validationFields.forEach(field => {
+
+        if (!validateField(field)) {
+            valid = false;
+        }
+
+    });
+
+    return valid;
+
+}
+
+
+document.getElementById("taskForm")
+.addEventListener("submit", function(e) {
+
+    e.preventDefault();
+
+    if (!validateAll()) {
+        return;
+    }
+
+    const name = document.getElementById("taskName").value.trim();
+
+    const subject = document.getElementById("taskSubject").value.trim();
+
+    const detail = document.getElementById("taskDetail").value.trim();
+
+    const date = document.getElementById("taskDate").value;
+
+    const priority = document.getElementById("taskPriority").value;
+
+    const status = document.getElementById("taskStatus").value;
+
+    if (date < getToday()) {
+
+        alert("ไม่สามารถเลือกวันย้อนหลังได้");
+
+        return;
+
+    }
+
+    let oldTasks = [...tasks];
+
+    if (editingId !== null) {
+
+        const index = tasks.findIndex(
+            task => task.id === editingId
+        );
+
+        if (index !== -1) {
+
+            tasks[index] = {
+
+                ...tasks[index],
+
+                name,
+                subject,
+                detail,
+                date,
+                priority,
+                status
+
+            };
+
+        }
+
+    } else {
+
+        tasks.push({
+
+            id: Date.now().toString(),
+
+            name,
+            subject,
+            detail,
+            date,
+            priority,
+            status,
+
+            createdAt: new Date().toISOString()
+
+        });
+
+    }
+
+    if (!saveData()) {
+
+        tasks = oldTasks;
+
+        return;
+
+    }
+
+    resetForm();
+
+    renderTasks();
+
+});
+
+
+function resetForm() {
+
+    document.getElementById("taskForm").reset();
+
+    editingId = null;
+
+    dateInput.min = getToday();
+
+    document.getElementById("formTitle").textContent =
+        "➕ เพิ่มรายการงาน";
+
+    document.getElementById("submitBtn").textContent =
+        "+ เพิ่มรายการ";
+
+    document.getElementById("cancelBtn").style.display =
+        "none";
+
+    validationFields.forEach(field => {
+
+        const element = document.getElementById(field.id);
+
+        const error = document.getElementById(field.error);
+
+        element.classList.remove("invalid");
+
+        error.classList.remove("show");
+
+    });
+
+}
+
+
+function cancelEdit() {
+
+    resetForm();
+
+}
+
+
+function editTask(id) {
+
+    const task = tasks.find(t => t.id === id);
+
+    if (!task) return;
+
+    editingId = id;
+
+    document.getElementById("taskName").value =
+        task.name;
+
+    document.getElementById("taskSubject").value =
+        task.subject || "";
+
+    document.getElementById("taskDetail").value =
+        task.detail || "";
+
+    document.getElementById("taskDate").value =
+        task.date;
+
+    document.getElementById("taskPriority").value =
+        task.priority;
+
+    document.getElementById("taskStatus").value =
+        task.status;
+
+    dateInput.min = getToday();
+
+    document.getElementById("formTitle").textContent =
+        "✏️ แก้ไขรายการงาน";
+
+    document.getElementById("submitBtn").textContent =
+        "บันทึกการแก้ไข";
+
+    document.getElementById("cancelBtn").style.display =
+        "inline-block";
+
+    validationFields.forEach(field => {
+
+        const element = document.getElementById(field.id);
+
+        element.classList.remove("invalid");
+
+        document.getElementById(field.error)
+            .classList.remove("show");
+
+    });
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+function deleteTask(id) {
+
+    if (!confirm("คุณต้องการลบรายการนี้หรือไม่?")) {
+        return;
+    }
+
+    const oldTasks = [...tasks];
+
+    tasks = tasks.filter(t => t.id !== id);
+
+    if (!saveData()) {
+
+        tasks = oldTasks;
+
+        return;
+
+    }
+
+    if (editingId === id) {
+        resetForm();
+    }
+
+    renderTasks();
+
+}
+
+
+
+function changeStatus(id, newStatus) {
+
+    const task = tasks.find(t => t.id === id);
+
+    if (!task) return;
+
+    const oldStatus = task.status;
+
+    task.status = newStatus;
+
+    if (!saveData()) {
+
+        task.status = oldStatus;
+
+    }
+
+    renderTasks();
+
+}
+
+
+function setFilter(filter, button) {
+
+    currentFilter = filter;
+
+    document.querySelectorAll(".filter-btn")
+        .forEach(btn => btn.classList.remove("active"));
+
+    button.classList.add("active");
+
+    renderTasks();
+
+}
+
+
+function renderTasks() {
+
+    const table = document.getElementById("taskTable");
+
+    const search = document.getElementById("searchInput")
+        .value.toLowerCase().trim();
+
+    const filteredTasks = tasks.filter(task => {
+
+        const matchStatus =
+            currentFilter === "ทั้งหมด" ||
+            task.status === currentFilter;
+
+        const matchSearch =
+
+            (task.name || "").toLowerCase().includes(search) ||
+
+            (task.subject || "").toLowerCase().includes(search) ||
+
+            (task.detail || "").toLowerCase().includes(search);
+
+        return matchStatus && matchSearch;
+
+    });
+
+    table.innerHTML = "";
+
+    if (filteredTasks.length === 0) {
+
+        table.innerHTML = `
+            <tr>
+                <td colspan="8" class="empty">
+                    ไม่พบรายการงาน
+                </td>
+            </tr>
+        `;
+
+    }
+
+    filteredTasks.forEach((task, index) => {
+
+        const tr = document.createElement("tr");
+
+        // ลำดับ
+        const numberTd = document.createElement("td");
+
+        numberTd.textContent = index + 1;
+
+        tr.appendChild(numberTd);
+
+
+        const cells = [
+
+            task.name,
+
+            task.subject || "-",
+
+            task.detail || "-",
+
+            task.date,
+
+            task.priority
+
+        ];
+
+        cells.forEach((value, i) => {
+
+            const td = document.createElement("td");
+
+            td.textContent = value;
+
+            if (i === 4) {
+
+                if (task.priority === "สูง") {
+                    td.className = "priority-high";
+                }
+
+                if (task.priority === "ปานกลาง") {
+                    td.className = "priority-medium";
+                }
+
+                if (task.priority === "ต่ำ") {
+                    td.className = "priority-low";
+                }
+
+            }
+
+            tr.appendChild(td);
+
+        });
+
+
+        const statusTd = document.createElement("td");
+
+        const statusSelect = document.createElement("select");
+
+        statusSelect.className = "status-select";
+
+        const statuses = [
+
+            "รอดำเนินการ",
+
+            "กำลังทำ",
+
+            "เสร็จสิ้น"
+
+        ];
+
+        statuses.forEach(value => {
+
+            const option = document.createElement("option");
+
+            option.value = value;
+
+            option.textContent = value;
+
+            option.selected = task.status === value;
+
+            statusSelect.appendChild(option);
+
+        });
+
+        statusSelect.addEventListener("change", function() {
+
+            changeStatus(task.id, this.value);
+
+        });
+
+        statusTd.appendChild(statusSelect);
+
+        tr.appendChild(statusTd);
+
+
+        // ปุ่มจัดการ
+        const actionTd = document.createElement("td");
+
+        const editButton = document.createElement("button");
+
+        editButton.textContent = "แก้ไข";
+
+        editButton.className = "edit-btn";
+
+        editButton.onclick = () => editTask(task.id);
+
+
+        const deleteButton = document.createElement("button");
+
+        deleteButton.textContent = "ลบ";
+
+        deleteButton.className = "delete-btn";
+
+        deleteButton.onclick = () => deleteTask(task.id);
+
+
+        actionTd.append(editButton, deleteButton);
+
+        tr.appendChild(actionTd);
+
+        table.appendChild(tr);
+
+    });
+
+    updateSummary();
+
+}
+
+
+function updateSummary() {
+
+    const total = tasks.length;
+
+    const pending = tasks.filter(
+        t => t.status === "รอดำเนินการ"
+    ).length;
+
+    const doing = tasks.filter(
+        t => t.status === "กำลังทำ"
+    ).length;
+
+    const done = tasks.filter(
+        t => t.status === "เสร็จสิ้น"
+    ).length;
+
+    const percent = total === 0
+        ? 0
+        : Math.round((done / total) * 100);
+
+    document.getElementById("total").textContent =
+        total;
+
+    document.getElementById("pending").textContent =
+        pending;
+
+    document.getElementById("doing").textContent =
+        doing;
+
+    document.getElementById("done").textContent =
+        done;
+
+    document.getElementById("progressPercent").textContent =
+        percent + "%";
+
+    document.getElementById("progressBar").style.width =
+        percent + "%";
+
+}
+
+
+
+renderTasks();
+
+</script>
+
+</body>
+</html>
