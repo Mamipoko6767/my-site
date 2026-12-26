@@ -73,8 +73,10 @@
 
     <input id="subject" type="text" placeholder="วิชา" maxlength="30">
 
-    <input id="contentInput" type="text" placeholder="รายละเอียด" maxlength="200">
+    <input id="dueDateInput" type="date">
 
+    <input id="contentInput" type="text" placeholder="รายละเอียด" maxlength="200">
+    
     <select id="emojiInput">
       <option>🧪</option>
       <option>🌱</option>
@@ -109,6 +111,7 @@
 
     const nameInput = document.querySelector("#nameInput");
     const subjectInput = document.querySelector("#subject");
+    const dueDateInput = document.querySelector("#dueDateInput");
     const contentInput = document.querySelector("#contentInput");
     const emojiInput = document.querySelector("#emojiInput");
 
@@ -139,8 +142,12 @@
         const li = document.createElement("li");
 
         li.textContent = msg.emoji + " " + msg.name +
-          " (" + (msg.subject || "ไม่ระบุวิชา") + "): " +
-          msg.content;
+    " (" + (msg.subject || "ไม่ระบุวิชา") + ")" +
+    " | 📅 กำหนดส่ง: " +
+    (msg.due_date
+      ? new Date(msg.due_date + "T00:00:00").toLocaleDateString("th-TH")
+      : "ไม่ระบุวันที่") +
+    " | " + msg.content;
 
         // ปุ่มถูกใจ
         const likeBtn = document.createElement("button");
@@ -210,22 +217,24 @@
 
       const name = nameInput.value.trim();
       const subject = subjectInput.value.trim();
+      const dueDate = dueDateInput.value;
       const content = contentInput.value.trim();
 
-      if (name === "" || subject === "" || content === "") {
-        info.textContent = "กรอกชื่องาน วิชา และรายละเอียดให้ครบก่อนนะ";
+      if (name === "" || subject === "" || content === "" || dueDate === "") {
+        info.textContent = "กรอกชื่องาน วิชา วันครบกำหนด และรายละเอียดให้ครบก่อนนะ";
         return;
       }
 
       const { error } = await db
         .from("messages")
         .insert({
-          name: name,
-          subject: subject,
-          content: content,
-          emoji: emojiInput.value,
-          room: ROOM_ID
-        });
+        name: name,
+        subject: subject,
+        due_date: dueDate,
+        content: content,
+        emoji: emojiInput.value,
+        room: ROOM_ID
+      });
 
       if (error) {
         info.textContent = "โพสต์ไม่สำเร็จ: " + error.message;
@@ -234,6 +243,7 @@
 
       nameInput.value = "";
       subjectInput.value = "";
+      dueDateInput.value = "";
       contentInput.value = "";
 
       loadMessages();
